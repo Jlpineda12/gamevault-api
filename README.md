@@ -113,21 +113,5 @@ gamevault-api/
 └── package.json
 ```
 
-## Publicar en GitHub (primera vez)
 
-Desde la raíz del proyecto, con Git ya inicializado:
 
-1. Crea un repositorio vacío en GitHub llamado `gamevault-api` (sin README ni `.gitignore`).
-2. Conecta y sube:
-
-```bash
-git remote add origin https://github.com/TU_USUARIO/gamevault-api.git
-git branch -M main
-git push -u origin main
-```
-
-Sustituye `TU_USUARIO` por tu usuario de GitHub.
-
-## Licencia
-
-ISC
