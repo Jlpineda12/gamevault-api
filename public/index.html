@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GameVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #09090b;
+  --surface: #121216;
+  --surface-hover: #18181d;
+  --accent: #818cf8;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  
+  --playing: #34d399;
+  --completed: #818cf8;
+  --pending: #fbbf24;
+  --abandoned: #f87171;
+  
+  --font: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout - Uso intencional del espacio (Ma) */
+.wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 64px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-text {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo-text span { color: var(--accent); }
+
+/* Stats Bar - Minimalista y sin bordes (Kanso) */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 64px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 32px;
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  background: var(--surface-hover);
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.stat-value {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.stat-value.accent { color: var(--accent); }
+.stat-value.green { color: var(--playing); }
+.stat-value.yellow { color: var(--pending); }
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+/* Form Panel */
+.panel {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 36px;
+  position: sticky;
+  top: 32px;
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+/* Inputs interactivos */
+.form-group { margin-bottom: 24px; position: relative; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  transition: var(--transition);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  transition: var(--transition);
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(129, 140, 248, 0.3);
+  box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.1);
+}
+
+.form-group textarea { resize: none; min-height: 100px; }
+.form-group select option { background: var(--surface); }
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  border-radius: 12px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 16px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+}
+
+.btn:active { transform: scale(0.98); }
+.btn.secondary { background: rgba(255, 255, 255, 0.05); color: var(--text); margin-top: 12px; }
+.btn.secondary:hover { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+
+/* Search Bar */
+.search-bar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.search-bar input, .filter-select {
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 14px 20px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.search-bar input { flex: 1; }
+.search-bar input:focus, .filter-select:focus { border-color: rgba(129, 140, 248, 0.3); }
+
+/* Games List */
+.games-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.games-count { font-size: 14px; color: var(--muted); }
+.games-count span { color: var(--text); font-weight: 700; }
+
+.game-card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 24px 32px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+
+.game-card:hover {
+  transform: translateX(8px);
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.game-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+
+.game-meta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.status-PLAYING { color: var(--playing); background: rgba(52, 211, 153, 0.1); }
+.status-COMPLETED { color: var(--completed); background: rgba(129, 140, 248, 0.1); }
+.status-PENDING { color: var(--pending); background: rgba(251, 191, 36, 0.1); }
+.status-ABANDONED { color: var(--abandoned); background: rgba(248, 113, 113, 0.1); }
+
+.game-review {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.score-display { text-align: right; }
+.score-num {
+  font-size: 32px;
+  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--text);
+  line-height: 1;
+}
+.score-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; margin-top: 8px; }
+
+.card-actions { display: flex; gap: 12px; margin-top: 20px; opacity: 0; transition: var(--transition); }
+.game-card:hover .card-actions { opacity: 1; }
+
+.action-btn {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.action-btn:hover { color: var(--text); }
+.action-btn.del:hover { color: var(--abandoned); }
+
+/* Toasts & Modals */
+.toast {
+  position: fixed; bottom: 32px; right: 32px;
+  background: var(--text); color: var(--bg);
+  border-radius: 12px; padding: 16px 24px;
+  font-size: 14px; font-weight: 600;
+  transform: translateY(100px); opacity: 0;
+  transition: var(--transition);
+  z-index: 100;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+  z-index: 50; display: none; align-items: center; justify-content: center;
+  opacity: 0; transition: var(--transition);
+}
+.modal-overlay.open { display: flex; opacity: 1; }
+
+.modal {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 40px;
+  width: 100%; max-width: 480px;
+  transform: scale(0.95); transition: var(--transition);
+}
+.modal-overlay.open .modal { transform: scale(1); }
+
+.modal-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+
+@media(max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .panel { position: static; }
+  .game-card { grid-template-columns: 1fr; gap: 16px; }
+  .score-display { text-align: left; display: flex; align-items: baseline; gap: 8px; }
+  .card-actions { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <div class="logo">
+      <div class="logo-text">Game<span>Vault</span></div>
+    </div>
+    <div style="font-size:13px; color:var(--muted); font-family:var(--mono)">API v1.0</div>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Total Juegos</div>
+      <div class="stat-value accent" id="stat-total">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completados</div>
+      <div class="stat-value green" id="stat-completed">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Nota Media</div>
+      <div class="stat-value text" id="stat-avg">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Género Top</div>
+      <div class="stat-value yellow" id="stat-genre" style="font-size:24px">—</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">Nuevo Ingreso</div>
+      <form id="game-form" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label>Título *</label>
+          <input type="text" id="f-title" placeholder="Ej. Hollow Knight" required/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Género</label>
+            <input type="text" id="f-genre" placeholder="Metroidvania"/>
+          </div>
+          <div class="form-group">
+            <label>Plataforma</label>
+            <input type="text" id="f-platform" placeholder="PC, PS5..."/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Estado</label>
+            <select id="f-status">
+              <option value="PENDING">Pendiente</option>
+              <option value="PLAYING">Jugando</option>
+              <option value="COMPLETED">Completado</option>
+              <option value="ABANDONED">Abandonado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nota</label>
+            <input type="number" id="f-score" placeholder="1-10" min="1" max="10" step="0.5"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notas de partida</label>
+          <textarea id="f-review" placeholder="Tus impresiones..."></textarea>
+        </div>
+        <button type="submit" class="btn">Guardar en la bóveda</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="search-bar">
+        <input type="text" id="search-title" placeholder="Buscar juego..." oninput="loadGames()"/>
+        <input type="text" id="search-genre" placeholder="Género..." style="max-width:140px" oninput="loadGames()"/>
+        <select class="filter-select" id="search-platform" onchange="loadGames()">
+          <option value="">Todas las plataformas</option>
+          <option>PC</option><option>PS5</option><option>PS4</option>
+          <option>Xbox</option><option>Switch</option><option>Mobile</option>
+        </select>
+      </div>
+      <div class="games-header">
+        <div class="games-count">Mostrando <span id="games-count">0</span> títulos</div>
+      </div>
+      <div id="games-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Actualizar Estado</div>
+    <input type="hidden" id="edit-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="edit-status">
+          <option value="PENDING">Pendiente</option>
+          <option value="PLAYING">Jugando</option>
+          <option value="COMPLETED">Completado</option>
+          <option value="ABANDONED">Abandonado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Nota</label>
+        <input type="number" id="edit-score" min="1" max="10" step="0.5"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notas de partida</label>
+      <textarea id="edit-review"></textarea>
+    </div>
+    <button class="btn" onclick="saveEdit()">Actualizar</button>
+    <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+
+async function loadGames(){
+  const title = document.getElementById('search-title').value;
+  const genre = document.getElementById('search-genre').value;
+  const platform = document.getElementById('search-platform').value;
+  const params = new URLSearchParams();
+  if(title) params.set('title',title);
+  if(genre) params.set('genre',genre);
+  if(platform) params.set('platform',platform);
+
+  const res = await fetch(`${API}/games?${params}`);
+  const games = await res.json();
+  document.getElementById('games-count').textContent = games.length;
+
+  const list = document.getElementById('games-list');
+  if(!games.length){
+    list.innerHTML = `<div style="text-align:center; padding: 80px 20px; color: var(--muted);">Sin resultados. La bóveda está vacía.</div>`;
+    return;
+  }
+  list.innerHTML = games.map(g => `
+    <div class="game-card">
+      <div>
+        <div class="game-title">${g.title}</div>
+        <div class="game-meta">
+          <span class="status-badge status-${g.status}">${statusLabel(g.status)}</span>
+          ${g.genre ? `<span class="tag">${g.genre}</span>` : ''}
+          ${g.platform ? `<span class="tag">${g.platform}</span>` : ''}
+        </div>
+        ${g.review ? `<div class="game-review">"${g.review}"</div>` : ''}
+        <div class="card-actions">
+          <button class="action-btn" onclick="openEdit(${g.id},'${g.status}',${g.score||''},\`${(g.review||'').replace(/`/g,"'")}\`)">Editar</button>
+          <button class="action-btn del" onclick="deleteGame(${g.id})">Eliminar</button>
+        </div>
+      </div>
+      <div class="score-display">
+        ${g.score ? `<div class="score-num">${g.score}</div><div class="score-label">/ 10</div>` : '<div class="score-label" style="margin-top:8px">SIN NOTA</div>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadStats(){
+  const res = await fetch(`${API}/games/stats`);
+  const s = await res.json();
+  document.getElementById('stat-total').textContent = s.total;
+  document.getElementById('stat-avg').textContent = s.avgScore || '—';
+  document.getElementById('stat-genre').textContent = s.favoriteGenre || '—';
+  const completed = s.byStatus.find(b => b.status === 'COMPLETED');
+  document.getElementById('stat-completed').textContent = completed ? completed._count : 0;
+}
+
+async function handleSubmit(e){
+  e.preventDefault();
+  const body = {
+    title: document.getElementById('f-title').value,
+    genre: document.getElementById('f-genre').value || undefined,
+    platform: document.getElementById('f-platform').value || undefined,
+    status: document.getElementById('f-status').value,
+    score: document.getElementById('f-score').value ? Number(document.getElementById('f-score').value) : undefined,
+    review: document.getElementById('f-review').value || undefined,
+  };
+  const res = await fetch(`${API}/games`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res.ok){
+    showToast('Ingreso exitoso');
+    e.target.reset();
+    loadGames(); loadStats();
+  } else {
+    showToast('Error de conexión');
+  }
+}
+
+async function deleteGame(id){
+  if(!confirm('¿Eliminar de la bóveda?')) return;
+  await fetch(`${API}/games/${id}`,{method:'DELETE'});
+  showToast('Registro eliminado');
+  loadGames(); loadStats();
+}
+
+function openEdit(id, status, score, review){
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-status').value = status;
+  document.getElementById('edit-score').value = score;
+  document.getElementById('edit-review').value = review;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+async function saveEdit(){
+  const id = document.getElementById('edit-id').value;
+  const body = {
+    status: document.getElementById('edit-status').value,
+    score: document.getElementById('edit-score').value ? Number(document.getElementById('edit-score').value) : undefined,
+    review: document.getElementById('edit-review').value || undefined,
+  };
+  const res = await fetch(`${API}/games/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res.ok){ showToast('Actualizado'); closeModal(); loadGames(); loadStats(); }
+}
+
+function statusLabel(s){ return {PLAYING:'Jugando',COMPLETED:'Completado',PENDING:'Pendiente',ABANDONED:'Abandonado'}[s]||s; }
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+document.getElementById('modal').addEventListener('click', e => { if(e.target === e.currentTarget) closeModal(); });
+
+loadGames(); loadStats();
+</script>
+</body>
+</html>
